@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PGP Playground — DIY Self‑Study</title>
+  <style>
+    body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;margin:0;background:#f7fafc;color:#0f172a}
+    .wrap{max-width:980px;margin:28px auto;padding:20px;background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(15,23,42,0.08)}
+    h1{font-size:20px;margin:0 0 8px}
+    p.lead{margin:0 0 12px;color:#475569}
+    label{font-weight:600;font-size:13px}
+    textarea,input,select,button{width:100%;padding:8px;border-radius:8px;border:1px solid #e6e9ef;font-family:inherit}
+    pre{background:#0b1220;color:#e6efef;padding:12px;border-radius:8px;overflow:auto}
+    .row{display:flex;gap:8px}
+    .muted{font-size:13px;color:#6b7280}
+    .small{font-size:13px}
+
+    /* One‑page printable card */
+    .onepage{border:1px solid #e6e9ef;border-radius:10px;padding:14px;background:#ffffff;margin-bottom:18px}
+    .onepage h2{font-size:16px;margin:0 0 6px}
+    .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    ul.tiny{padding-left:18px;margin:6px 0}
+    .badge{display:inline-block;padding:6px 8px;border-radius:8px;background:#eef2ff;font-weight:600;font-size:13px}
+
+    .sim-box{margin-top:8px;padding:10px;border:1px dashed #e6e9ef;border-radius:8px;background:#fbfdff}
+    .sim-box small{color:#6b7280}
+
+    .section{margin-top:18px;padding-top:12px;border-top:1px dashed #e6e9ef}
+
+    @media print{
+      body{background:white}
+      .wrap{box-shadow:none;margin:0;padding:0}
+      .no-print{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>PGP Playground — DIY Self‑Study</h1>
+    <p class="lead">Practice PGP alone: create keys, simulate a contact, exchange keys with yourself, encrypt/decrypt messages, and protect private notes. <span class="muted">(Browser demo for learning — use GnuPG/hardware for production.)</span></p>
+
+    <!-- ONE-PAGE SELF-STUDY CARD -->
+    <div class="onepage" id="onepage">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h2>One‑Page Self‑Study — PGP Basics (30–60 min)</h2>
+        <span class="badge">Printable</span>
+      </div>
+
+      <div class="cols">
+        <div>
+          <strong>Goal</strong>
+          <p class="muted">Create a keypair, simulate a contact, practice encrypting/decrypting both roles, and securely back up your private key.</p>
+
+          <strong>Setup</strong>
+          <ul class="tiny">
+            <li>Your laptop and this page open in a modern browser.</li>
+            <li>Optional: GnuPG installed for CLI practice.</li>
+          </ul>
+
+          <strong>Timing (self‑paced)</strong>
+          <ul class="tiny">
+            <li>Keys & export — 10–15 min</li>
+            <li>Simulate contact & encrypt/decrypt — 10–20 min</li>
+            <li>Symmetric notes & backup — 10–20 min</li>
+          </ul>
+        </div>
+
+        <div>
+          <strong>Quick Checklist</strong>
+          <ul class="tiny">
+            <li>Generate a practice keypair in the playground (don't use for production).</li>
+            <li>Click <em>Simulate Contact</em> to auto-create a second identity you control.</li>
+            <li>Use the simulated contact to encrypt messages to/from yourself within the browser.</li>
+            <li>Symmetric-encrypt a note and practice decrypting with the passphrase.</li>
+            <li>When ready to use PGP for real accounts, generate keys on-device or in trusted GnuPG/FlowCrypt/OpenKeychain apps.</li>
+          </ul>
+        </div>
+      </div>
+
+      <hr style="margin:12px 0" />
+
+      <strong>Self‑Study Steps (one-line)</strong>
+      <ol class="tiny">
+        <li>Generate keys → choose strong passphrase (don’t share).</li>
+        <li>Export your public key (.asc) and download your private key backup.</li>
+        <li>Click <strong>Simulate Contact</strong> to create a second identity; the page fills the Partner Public Key field for you.</li>
+        <li>Encrypt a message for your simulated contact → paste ciphertext into the To Decrypt area and decrypt as the other identity by loading its private key.</li>
+        <li>Symmetric encrypt a note with a passphrase and decrypt it to confirm access.</li>
+        <li>Backup: export your secret key and encrypt that backup file with a strong passphrase before storing it offline.</li>
+      </ol>
+
+      <div style="display:flex;gap:12px;margin-top:10px">
+        <div style="flex:1">
+          <strong>Common Pitfalls</strong>
+          <ul class="tiny">
+            <li>Pasting partial key blocks—ensure full BEGIN/END headers are present.</li>
+            <li>Confusing which private key is loaded—label files clearly.</li>
+            <li>Using weak passphrases—use a password manager or phrase.</li>
+          </ul>
+        </div>
+        <div style="flex:1">
+          <strong>Safety Notes</strong>
+          <ul class="tiny">
+            <li>Practice here only; don't keep production keys in the browser demo.</li>
+            <li>Back up private keys encrypted; prefer hardware tokens for long-term use.</li>
+            <li>When ready, publish only your public key and verify fingerprints before trusting keys.</li>
+          </ul>
+        </div>
+      </div>
+
+      <p style="margin-top:12px" class="muted">Tip: Print this card (Print → Save as PDF) and keep it next to your laptop while you practice.</p>
+    </div>
+
+    <!-- PLAYGROUND UI -->
+    <div class="grid no-print">
+      <div>
+        <label>Identity (name & email)</label>
+        <input id="name" placeholder="Alice" value="Alice Example" />
+        <input id="email" placeholder="email@example.com" value="alice@example.com" style="margin-top:8px" />
+        <label style="margin-top:8px">Passphrase (protects your private key)</label>
+        <input id="passphrase" placeholder="choose a passphrase" type="password" />
+        <div class="row" style="margin-top:8px">
+          <button id="gen">Generate Key Pair</button>
+          <button id="clear">Clear Keys</button>
+        </div>
+        <p class="muted small">After generating, use the Export buttons to copy your Public or Private key. Share only your Public key.</p>
+
+        <div style="margin-top:12px">
+          <label>My Public Key</label>
+          <textarea id="pub" rows="6" readonly></textarea>
+          <div class="row" style="margin-top:6px">
+            <button id="copyPub">Copy Public</button>
+            <button id="downloadPub">Download .asc</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label>My Private Key (keep secret)</label>
+          <textarea id="priv" rows="6" readonly></textarea>
+          <div class="row" style="margin-top:6px">
+            <button id="copyPriv">Copy Private</button>
+            <button id="downloadPriv">Download .asc</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label>Partner's Public Key (paste here) <small class="muted">(or auto-fill by simulating a contact)</small></label>
+        <textarea id="partnerPub" rows="8" placeholder="Paste a partner's public key (ASCII-armored)"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button id="importPartner">Import Partner Key</button>
+          <button id="clearPartner">Clear</button>
+          <button id="simulatePartner">Simulate Contact</button>
+        </div>
+
+        <div id="simControls" class="sim-box" style="display:none">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <strong id="simName">Sim Contact</strong>
+              <div><small id="simEmail" class="muted">sim+contact@example.local</small></div>
+            </div>
+            <div class="row">
+              <button id="copySimPriv">Copy Sim Private</button>
+              <button id="loadSimAsMy">Load Sim Private into My Keys</button>
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <small class="muted">Use these controls to switch roles: act as yourself or as the simulated contact by loading their private key into the "My Private Key" area. The simulated keys are created locally in your browser only.</small>
+          </div>
+        </div>
+
+        <label style="margin-top:12px">Message to encrypt</label>
+        <textarea id="plaintext" rows="6">Hello — this is a secret message for you!</textarea>
+        <div class="row" style="margin-top:8px">
+          <button id="encrypt">Encrypt for Partner</button>
+          <button id="symEncrypt">Symmetric Encrypt (passphrase)</button>
+        </div>
+        <label style="margin-top:12px">Encrypted / Output</label>
+        <textarea id="output" rows="8" readonly></textarea>
+
+        <div style="margin-top:10px">
+          <label>To decrypt: paste an armored message below and click Decrypt</label>
+          <textarea id="toDecrypt" rows="5" placeholder="Paste encrypted message here"></textarea>
+          <div class="row" style="margin-top:6px">
+            <button id="decrypt">Decrypt</button>
+          </div>
+          <pre id="result" style="min-height:80px">Result will appear here...</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Mobile & Gmail — Quick setup (OpenKeychain + K-9 Mail; FlowCrypt/Mailvelope for Gmail)</h3>
+      <p class="muted">Below are practical, step‑by‑step instructions for creating and using PGP keys on mobile and in Gmail. <strong>Do not import or transfer private keys generated in this browser playground to your phone or browser extensions.</strong> Instead, generate keys directly in a trusted app (OpenKeychain or FlowCrypt) or create them using your local GnuPG installation.
+      </p>
+
+      <h4>OpenKeychain (Android) — generate and use keys on-device</h4>
+      <ol>
+        <li><strong>Install:</strong> Get <em>OpenKeychain</em> from Google Play or F‑Droid. OpenKeychain is the standard OpenPGP app for Android.</li>
+        <li><strong>Generate on-device (recommended):</strong> Open OpenKeychain → Menu → <em>Add</em> → <em>Generate key</em>. Enter your name & email and choose a passphrase. Keys created on-device never leave your phone.</li>
+        <li><strong>Use with K-9 Mail:</strong> Install K-9 Mail (or another Android mail app that supports OpenKeychain). In K-9: Settings → Accounts → select account → Security / End-to-end encryption → choose OpenKeychain and pick keys to use for signing/decrypting and for encryption when composing messages. K-9 delegates crypto to OpenKeychain.</li>
+        <li><strong>Tips:</strong> If K-9 doesn't see keys, check Android permissions and that the key is marked usable for encryption/signing in OpenKeychain.</li>
+      </ol>
+
+      <h4>Gmail (Web) — FlowCrypt or Mailvelope</h4>
+      <ol>
+        <li><strong>FlowCrypt (recommended):</strong>
+          <ol>
+            <li>Install the FlowCrypt browser extension for Chrome/Firefox and sign into the Gmail account you want to secure.</li>
+            <li>Use <em>New Encryption Key</em> to generate a key inside FlowCrypt, or import a key only if it was generated in a trusted environment (your local GnuPG or a hardware token). FlowCrypt stores private keys encrypted with your FlowCrypt passphrase.</li>
+            <li>To send encrypted mail: click <em>Secure Compose</em> in Gmail (the FlowCrypt button), choose recipients, compose, and send. Recipients decrypt with their PGP-capable tool.</li>
+          </ol>
+        </li>
+        <li><strong>Mailvelope (alternative):</strong>
+          <ol>
+            <li>Install the Mailvelope extension. In Mailvelope settings choose <em>Import Keys</em> and load keys that were generated in a trusted environment (do not import private keys created in this playground).</li>
+            <li>Use the Mailvelope secure compose toolbar inside Gmail to encrypt messages for recipients who have their public keys imported.</li>
+          </ol>
+        </li>
+        <li><strong>Security note:</strong> Importing private keys into phone or browser apps increases the attack surface. Prefer generating keys on-device (OpenKeychain) or using hardware tokens for long-term use. If you must import a private key from a trusted source, transfer it securely and remove any intermediate copies.</li>
+      </ol>
+    </div>
+
+    <p class="muted no-print" style="margin-top:18px">Note: This demo uses in-browser crypto. It is convenient for learning but not a replacement for full GnuPG or hardware-backed keys.</p>
+
+  </div>
+
+  <script src="https://unpkg.com/openpgp@5/dist/openpgp.min.js"></script>
+  <script>
+    (async()=>{
+      try {
+        openpgp.initWorker && openpgp.initWorker({});
+      } catch(e) {
+        // ignore worker init failures
+        console.warn('openpgp worker init failed', e);
+      }
+
+      const el = id => document.getElementById(id);
+
+      async function generate(){
+        el('result').textContent = 'Generating... (this can take a few seconds)';
+        try{
+          const name = el('name').value || 'Alice';
+          const email = el('email').value || 'alice@example.com';
+          const passphrase = el('passphrase').value || '';
+
+          const keyOptions = {
+            type: 'rsa',
+            rsaBits: 2048,
+            userIDs: [{ name, email }],
+            passphrase
+          };
+
+          const { privateKey, publicKey } = await openpgp.generateKey(keyOptions);
+
+          el('pub').value = publicKey || '';
+          el('priv').value = privateKey || '';
+          el('result').textContent = 'Key pair generated — use these fields to practice (do not use for production).';
+        } catch(err){
+          console.error(err);
+          el('result').textContent = 'Error generating key: ' + (err && err.message ? err.message : String(err));
+        }
+      }
+
+      function clearKeys(){ el('pub').value=''; el('priv').value=''; el('result').textContent=''; el('partnerPub').value=''; el('output').value=''; el('toDecrypt').value=''; }
+
+      async function importPartner(){
+        el('result').textContent='Importing partner key...';
+        try{
+          const armored = el('partnerPub').value.trim();
+          if(!armored){ el('result').textContent='Paste a public key first.'; return }
+          const key = await openpgp.readKey({ armoredKey: armored });
+          window.partnerKey = key;
+          const kid = key.getKeyIDs && key.getKeyIDs()[0] ? key.getKeyIDs()[0].toHex().toUpperCase() : 'unknown';
+          el('result').textContent='Partner key imported. Key id: '+kid;
+        }catch(e){
+          console.error(e);
+          el('result').textContent='Import failed: ' + (e && e.message ? e.message : String(e));
+        }
+      }
+
+      async function encryptForPartner(){
+        el('result').textContent='Encrypting...';
+        try{
+          if(!window.partnerKey){ el('result').textContent='Import a partner public key first.'; return }
+          const message = await openpgp.createMessage({ text: el('plaintext').value });
+          const encrypted = await openpgp.encrypt({ message, encryptionKeys: window.partnerKey, armor: true });
+          el('output').value = encrypted || '';
+          el('result').textContent='Encrypted — copy and send the armored block (or paste it into the To Decrypt area to test).';
+        }catch(e){
+          console.error(e);
+          el('result').textContent='Encrypt error: ' + (e && e.message ? e.message : String(e));
+        }
+      }
+
+      async function symEncrypt(){
+        try{
+          const pass = prompt('Enter a passphrase to encrypt symmetrically (for test only):');
+          if(!pass){ el('result').textContent='Cancelled.'; return }
+          el('result').textContent='Symmetric encrypting...';
+          const message = await openpgp.createMessage({ text: el('plaintext').value });
+          const encrypted = await openpgp.encrypt({ message, passwords: [pass], armor: true });
+          el('output').value = encrypted || '';
+          el('result').textContent='Symmetric encryption complete.';
+        }catch(e){
+          console.error(e);
+          el('result').textContent='Symmetric encrypt error: ' + (e && e.message ? e.message : String(e));
+        }
+      }
+
+      async function decrypt(){
+        el('result').textContent='Decrypting...';
+        try{
+          const armored = el('toDecrypt').value.trim();
+          if(!armored){ el('result').textContent='Paste an armored message to decrypt.'; return }
+
+          const privArmored = el('priv').value.trim();
+          let decryptionKeys = null;
+
+          if(privArmored){
+            const privKey = await openpgp.readPrivateKey({ armoredKey: privArmored });
+            const pass = el('passphrase').value || '';
+            if(pass) {
+              try{
+                const unlocked = await openpgp.decryptKey({ privateKey: privKey, passphrase: pass });
+                decryptionKeys = unlocked;
+              }catch(unlockErr){
+                // Could be a symmetric-encrypted message or wrong passphrase
+                console.warn('private key unlock failed', unlockErr);
+                // fallthrough with decryptionKeys=null to let openpgp try other methods (e.g., symmetric)
+              }
+            } else {
+              decryptionKeys = privKey;
+            }
+          }
+
+          const message = await openpgp.readMessage({ armoredMessage: armored });
+          const decrypted = await openpgp.decrypt({ message, decryptionKeys });
+
+          el('result').textContent = 'Decrypted message:
+
+' + (decrypted && decrypted.data ? decrypted.data : '--- no plaintext ---');
+        }catch(e){
+          console.error(e);
+          el('result').textContent='Decrypt failed: ' + (e && e.message ? e.message : String(e));
+        }
+      }
+
+      // simulate partner: create a second identity you control and expose controls to switch roles
+      async function simulatePartner(){
+        el('result').textContent='Creating simulated contact...';
+        try{
+          const name = 'Sim Contact';
+          const email = 'sim+' + Math.random().toString(36).slice(2,7) + '@example.local';
+          const { privateKey, publicKey } = await openpgp.generateKey({
+            type: 'rsa',
+            rsaBits: 2048,
+            userIDs: [{ name, email }],
+            passphrase: ''
+          });
+
+          window.simPartner = { name, email, publicKey, privateKey };
+
+          // fill partner public key area so you can encrypt to them
+          el('partnerPub').value = publicKey || '';
+          // create an in-memory partnerKey object for encrypting
+          window.partnerKey = await openpgp.readKey({ armoredKey: publicKey });
+
+          // show sim controls
+          document.getElementById('simControls').style.display = 'block';
+          document.getElementById('simName').textContent = name;
+          document.getElementById('simEmail').textContent = email;
+          el('result').textContent = 'Simulated contact created. Use the controls to copy or load their private key.';
+        }catch(e){
+          console.error(e);
+          el('result').textContent = 'Simulate failed: ' + (e && e.message ? e.message : String(e));
+        }
+      }
+
+      async function copySimPrivate(){
+        try{
+          if(!window.simPartner){ el('result').textContent='No simulated contact. Click Simulate Contact first.'; return }
+          await navigator.clipboard.writeText(window.simPartner.privateKey || '');
+          el('result').textContent='Simulated contact private key copied to clipboard (temporary).';
+        }catch(e){
+          console.error(e);
+          el('result').textContent='Copy failed: ' + (e && e.message ? e.message : String(e));
+        }
+      }
+
+      // load simulated partner private key into the "My Private Key" area so you can act as them
+      async function loadSimIntoMyKeys(){
+        try{
+          if(!window.simPartner){ el('result').textContent='No simulated contact. Click Simulate Contact first.'; return }
+          el('priv').value = window.simPartner.privateKey || '';
+          el('name').value = window.simPartner.name || '';
+          el('email').value = window.simPartner.email || '';
+          el('passphrase').value = '';
+          el('result').textContent='Simulated contact private key loaded into My Private Key area. You are now acting as the simulated contact.';
+        }catch(e){
+          console.error(e);
+          el('result').textContent='Load failed: ' + (e && e.message ? e.message : String(e));
+        }
+      }
+
+      // wire up buttons
+      document.getElementById('gen').onclick = generate;
+      document.getElementById('clear').onclick = clearKeys;
+      document.getElementById('importPartner').onclick = importPartner;
+      document.getElementById('encrypt').onclick = encryptForPartner;
+      document.getElementById('symEncrypt').onclick = symEncrypt;
+      document.getElementById('decrypt').onclick = decrypt;
+      document.getElementById('simulatePartner').onclick = simulatePartner;
+      document.getElementById('copySimPriv').onclick = copySimPrivate;
+      document.getElementById('loadSimAsMy').onclick = loadSimIntoMyKeys;
+
+      // helpers for copy & download
+      const copy = async (id)=>{ try{ const t = el(id); await navigator.clipboard.writeText(t.value || ''); el('result').textContent='Copied to clipboard.' }catch(e){ console.error(e); el('result').textContent='Copy failed.' }};
+      const download = (id, name)=>{ try{ const blob = new Blob([el(id).value || ''], {type:'text/plain'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); URL.revokeObjectURL(a.href); }catch(e){ console.error(e); el('result').textContent='Download failed.' }};
+      el('copyPub').onclick = ()=>copy('pub'); el('copyPriv').onclick = ()=>copy('priv');
+      el('downloadPub').onclick = ()=>download('pub','public.asc'); el('downloadPriv').onclick = ()=>download('priv','private.asc');
+
+    })();
+  </script>
+</body>
+</html>
